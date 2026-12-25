@@ -50,6 +50,8 @@ run_pipe() {
     return $exit_code
 }
 
+source "${SCRIPT_DIR}/sim_lfs.sh"
+
 SETUP_START_TIME=$(date +%s)
 
 log_silent "========== SETUP LOG START =========="
@@ -81,8 +83,8 @@ if [ "$ALREADY_INSTALLED" = true ]; then
     echo "To reinstall, delete the entire uav-neo-installer folder and start fresh:"
     echo ""
     echo "  rm -rf ${NEO_DIR}"
-    echo "  git clone -b research-sim-source https://github.com/Iarush/uav-neo-installer-RESEARCH.git uav-neo-installer"
-    echo "  bash uav-neo-installer/drone-student/scripts/setup.sh"
+    echo "  git clone https://github.com/Iarush/uav-neo-installer-RESEARCH"
+    echo "  bash uav-neo-installer-RESEARCH/drone-student/scripts/setup.sh"
     echo ""
     echo "If you only need to update labs, library, or the simulator, use:"
     echo "  bash ${SCRIPT_DIR}/update.sh"
@@ -146,6 +148,12 @@ fi
 
 LIB_TMP="${DRONE_DIR}/uav-neo-library"
 LABS_TMP="${DRONE_DIR}/uav-neo-${CURRICULUM}-labs"
+
+# Must stay above the wipe below: on failure the old simulator is kept.
+if ! ensure_git_lfs; then
+    log_silent "========== SETUP LOG END (ABORTED) =========="
+    exit 1
+fi
 
 # Wipe any partial prior install before cloning
 rm -rf "${SIM_DEST}" "${LIB_TMP}" "${LABS_TMP}"
@@ -554,6 +562,13 @@ check_fail() {
 # 1. Simulator folder
 if [ -d "${NEO_DIR}/UAVNeo-Simulator" ]; then
     check_pass "Simulator folder exists"
+    LFS_POINTERS=$(find_lfs_pointers "${NEO_DIR}/UAVNeo-Simulator")
+    if [ -z "$LFS_POINTERS" ]; then
+        check_pass "Simulator large files downloaded"
+    else
+        log_silent "Git LFS pointer files: $LFS_POINTERS"
+        check_fail "Simulator large files did not download, so it will not run — close the simulator, check your internet, then run: bash ${SCRIPT_DIR}/update.sh and choose sim"
+    fi
 else
     check_fail "Simulator folder not found"
 fi

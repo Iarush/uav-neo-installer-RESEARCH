@@ -212,13 +212,18 @@ drone sim demo.py
 
 ## Updating
 
-To update your labs, library, or simulator after initial setup:
+To update your labs, library, or simulator after initial setup, first pull the latest installer, then run the update script. The update script does not update itself.
 
 ```sh
-bash uav-neo-installer/drone-student/scripts/update.sh
+git -C uav-neo-installer-RESEARCH pull
+bash uav-neo-installer-RESEARCH/drone-student/scripts/update.sh
 ```
 
 You will be prompted to select which component to update (labs, library, or sim). A post-update check will verify everything is working correctly.
+
+**Note:** If your install folder is called `uav-neo-installer`, use that name in the commands above. If it was cloned from the `research-sim-source` branch, run `git -C uav-neo-installer switch main` before you pull; that branch no longer gets updates.
+
+**Note:** Updating the simulator installs [Git LFS](https://git-lfs.com) if it is missing (you may be asked for your sudo password) and replaces the whole simulator folder. Close the simulator first, and move any of your own files out of that folder.
 
 **Note:** Updating labs will replace your existing labs folder. Back up any work before running the update.
 
@@ -231,7 +236,7 @@ You will be prompted to select which component to update (labs, library, or sim)
 Run the built-in diagnostic script to check your networking setup:
 
 ```sh
-python3 uav-neo-installer/drone-student/scripts/diagnose.py
+python3 uav-neo-installer-RESEARCH/drone-student/scripts/diagnose.py
 ```
 
 This checks your simulator IP resolution, UDP connectivity on ports 5064/5065, Windows Firewall rule status, and WSL adapter configuration. Share the output with your instructor if you need help.

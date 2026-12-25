@@ -54,6 +54,8 @@ run_cmd() {
     return $exit_code
 }
 
+source "${SCRIPT_DIR}/sim_lfs.sh"
+
 # Refresh library from upstream; safe unprompted since students never edit library/ (unlike labs/).
 sync_library() {
     cd "$SCRIPT_DIR"/..
@@ -142,6 +144,13 @@ elif [ "$FOLDER" == 'sim' ]; then
         case $PLATFORM in
             windows|mac|linux)
                 log_silent "Platform selected: $PLATFORM"
+
+                # Must stay above every rm below: on failure the old simulator is kept.
+                if ! ensure_git_lfs; then
+                    log_silent "========== UPDATE LOG END (ABORTED) =========="
+                    exit 1
+                fi
+
                 cd "$SCRIPT_DIR"/..
                 cd ..
 
@@ -278,6 +287,13 @@ elif [ "$FOLDER" == 'library' ]; then
 elif [ "$FOLDER" == 'sim' ]; then
     if [ -d "${NEO_DIR}/UAVNeo-Simulator" ]; then
         check_pass "Simulator folder exists"
+        LFS_POINTERS=$(find_lfs_pointers "${NEO_DIR}/UAVNeo-Simulator")
+        if [ -z "$LFS_POINTERS" ]; then
+            check_pass "Simulator large files downloaded"
+        else
+            log_silent "Git LFS pointer files: $LFS_POINTERS"
+            check_fail "Simulator large files did not download, so it will not run — close the simulator, check your internet, then run: bash ${SCRIPT_DIR}/update.sh and choose sim"
+        fi
     else
         check_fail "Simulator folder not found after update"
     fi
